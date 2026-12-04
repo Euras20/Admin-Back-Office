@@ -54,10 +54,14 @@ requireAuth();
 
     function showJob(job) {
       document.getElementById('jobCard').style.display = 'block';
+      const errors = (job.rows || []).filter(r => r.status === 'invalid' || r.status === 'failed')
+        .map(r => `Ligne ${r.row_number} (${r.sku || '—'}): ${(r.error_messages || []).join(', ')}`)
+        .join('<br>');
       document.getElementById('jobInfo').innerHTML = `
         <div><strong>ID :</strong> ${job.id}</div>
         <div><strong>Statut :</strong> ${job.status}</div>
-        <div><strong>Lignes :</strong> ${job.total_rows ?? '—'}</div>
+        <div><strong>Lignes :</strong> ${job.total_rows ?? '—'} · valides ${job.valid_rows ?? 0} · invalides ${job.invalid_rows ?? 0}</div>
+        ${errors ? `<div style="margin-top:8px;color:#c00;font-size:13px;">${errors}</div>` : ''}
       `;
       document.getElementById('btnConfirm').style.display = 'inline-flex';
     }
